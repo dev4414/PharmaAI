@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaAI — Clinical Formulation & Two-Medicine Combination System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- AUTH VIEW (Starting Login Page) -->
+  <section id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950">
+    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200/20">
+      <!-- Left Branding Panel -->
+      <div class="p-8 sm:p-10 bg-gradient-to-br from-teal-700 to-cyan-800 text-white flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-6">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            PharmaAI Clinical Engine
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold leading-tight mb-4">
+            AI-Based Pharmaceutical Formulation &amp; Combination System
+          </h1>
+          <p class="text-teal-100 text-sm leading-relaxed mb-6">
+            Enter patient clinical problems, evaluate two-medicine combinations in real time, verify molecular formula compatibility, and manage your complete pharmaceutical database.
+          </p>
+        </div>
+
+        <div class="space-y-3 text-xs text-teal-50/90 border-t border-white/15 pt-6">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-300 shrink-0"></i>
+            <span>Dynamic Problem Intake &amp; Auto-Modification Triggers</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="git-compare" class="w-4 h-4 text-teal-300 shrink-0"></i>
+            <span>Two-Medicine AI Synergy &amp; Interaction Verdict</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="database" class="w-4 h-4 text-teal-300 shrink-0"></i>
+            <span>Full Medicines &amp; Molecular Formula Occurrence Registry</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Form Panel -->
+      <div class="p-8 sm:p-10 flex flex-col justify-center">
+        <div class="flex border-b border-slate-200 mb-6">
+          <button id="auth-tab-login" type="button" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 transition">
+            Sign In
+          </button>
+          <button id="auth-tab-register" type="button" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label>
+            <input id="login-email" type="email" required value="dr.sharma@pharmaai.org"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required value="Pharma@2026"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 pr-10" />
+              <button id="toggle-login-pwd" type="button" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600" aria-label="Toggle password visibility">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="login-role" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Clinical Role</label>
+            <select id="login-role" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="Clinical Pharmacist">Clinical Pharmacist</option>
+              <option value="Physician">Physician</option>
+              <option value="Pharmaceutical Researcher">Pharmaceutical Researcher</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg text-sm transition flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Sign In to PharmaAI
+          </button>
+
+          <button id="demo-login-btn" type="button" class="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg text-xs transition flex items-center justify-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-teal-600"></i>
+            Instant Demo Access (Pre-loaded Clinical Session)
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="space-y-4 hidden">
+          <div>
+            <label for="reg-name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Full Name</label>
+            <input id="reg-name" type="text" required placeholder="e.g., Dr. Ananya Rao"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="reg-email" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Work Email</label>
+            <input id="reg-email" type="email" required placeholder="name@hospital.org"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reg-role" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Role</label>
+              <select id="reg-role" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Clinical Pharmacist">Clinical Pharmacist</option>
+                <option value="Physician">Physician</option>
+                <option value="Pharmaceutical Researcher">Pharmaceutical Researcher</option>
+              </select>
+            </div>
+            <div>
+              <label for="reg-password" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+              <input id="reg-password" type="password" required minlength="6" placeholder="Min 6 chars"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg text-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Create Account &amp; Enter System
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION VIEW -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="flask-conical" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg truncate">PharmaAI</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                v2.6 Clinical
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate hidden sm:block">Two-Medicine Combination &amp; Formula Verification</p>
+          </div>
+        </div>
+
+        <!-- Active Problem & Patient Pill -->
+        <div id="header-problem-pill" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs max-w-lg truncate">
+          <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+          <span class="text-slate-500 font-medium">Patient:</span>
+          <span id="header-patient-text" class="font-semibold text-teal-800 truncate">Walk-in Patient</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-500 font-medium">Problem:</span>
+          <span id="header-problem-text" class="font-semibold text-slate-800 truncate">High Fever &amp; Acute Body Pain</span>
+        </div>
+
+        <!-- User & Logout -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="text-right hidden sm:block">
+            <div id="user-display-name" class="text-xs font-semibold text-slate-800">Dr. Sharma</div>
+            <div id="user-display-role" class="text-[11px] text-slate-500">Clinical Pharmacist</div>
+          </div>
+          <button id="logout-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-xs font-medium text-slate-700 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="bg-slate-50/80 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
+          <button data-tab="problem" class="tab-btn active px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-200/70">
+            <i data-lucide="stethoscope" class="w-4 h-4"></i>
+            1. Clinical Problem
+          </button>
+          <button data-tab="compare" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-200/70">
+            <i data-lucide="git-compare" class="w-4 h-4"></i>
+            2. Compare Two Medicines
+          </button>
+          <button data-tab="database" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-200/70">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            3. Medicines Database
+          </button>
+          <button data-tab="formulas" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-200/70">
+            <i data-lucide="atom" class="w-4 h-4"></i>
+            4. Formula Occurrence Program
+          </button>
+          <button data-tab="history" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-200/70">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            5. Audit Log
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- TAB 1: CLINICAL PROBLEM INTAKE & MODIFICATION -->
+      <section id="tab-problem" class="tab-panel fade-in space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Problem Entry & Modification Form -->
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Enter or Modify Clinical Problem</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Define the patient's condition first. Modifying it automatically triggers medicine re-evaluation.</p>
+              </div>
+              <span id="problem-modified-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                Modified — Re-evaluation Ready
+              </span>
+            </div>
+
+            <!-- Quick Clinical Presets -->
+            <div class="mb-5">
+              <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Quick Clinical Problem Presets</div>
+              <div id="problem-presets" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <form id="problem-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="patient-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Patient Name (Saved Folder Key)</label>
+                  <input id="patient-name" type="text" list="saved-patients-list"
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    placeholder="e.g., Rahul Verma" />
+                  <datalist id="saved-patients-list"></datalist>
+                </div>
+                <div>
+                  <label for="problem-title" class="block text-xs font-semibold text-slate-700 mb-1.5">Primary Clinical Problem / Condition</label>
+                  <input id="problem-title" type="text" required
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    placeholder="e.g., High Fever & Acute Body Pain" />
+                </div>
+              </div>
+
+              <!-- Previous Medicines Recall Banner (shown when patient name matches a saved folder) -->
+              <div id="patient-previous-meds-box" class="hidden p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-xs space-y-2"></div>
+
+              <div>
+                <label for="problem-notes" class="block text-xs font-semibold text-slate-700 mb-1.5">Symptom Details &amp; Clinical Notes (Editable when medicine needs change)</label>
+                <textarea id="problem-notes" rows="2"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  placeholder="Describe onset, fever temperature, comorbidities, or why a medicine change is needed..."></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="patient-age-group" class="block text-xs font-semibold text-slate-700 mb-1.5">Patient Age Group</label>
+                  <select id="patient-age-group" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="Adult">Adult (18–64 yrs)</option>
+                    <option value="Pediatric">Pediatric (&lt;18 yrs)</option>
+                    <option value="Elderly">Elderly (65+ yrs)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="problem-severity" class="block text-xs font-semibold text-slate-700 mb-1.5">Condition Severity</label>
+                  <select id="problem-severity" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="Mild">Mild</option>
+                    <option value="Moderate" selected>Moderate</option>
+                    <option value="Severe">Severe</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-slate-700 mb-2">Allergies &amp; Organ Contraindications (Check to trigger medicine changes)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                    <input type="checkbox" id="flag-penicillin" class="rounded text-teal-600 focus:ring-teal-500" />
+                    <span>Penicillin / Beta-Lactam Allergy</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                    <input type="checkbox" id="flag-gi" class="rounded text-teal-600 focus:ring-teal-500" />
+                    <span>NSAID / GI Ulcer &amp; Bleeding Risk</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                    <input type="checkbox" id="flag-renal" class="rounded text-teal-600 focus:ring-teal-500" />
+                    <span>Renal Impairment (Low eGFR)</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs font-medium">
+                    <input type="checkbox" id="flag-hepatic" class="rounded text-teal-600 focus:ring-teal-500" />
+                    <span>Hepatic / Liver Impairment</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button id="save-problem-btn" type="submit" class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg transition flex items-center gap-2 shadow-sm">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  Save Problem &amp; Update AI Recommendations
+                </button>
+                <button id="go-to-compare-btn" type="button" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold rounded-lg transition flex items-center gap-2">
+                  <span>Open Two-Medicine Comparator</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button id="save-patient-file-btn" type="button" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-lg transition flex items-center gap-2">
+                  <i data-lucide="folder-down" class="w-4 h-4"></i>
+                  Save Patient Folder File
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- AI Live Problem Summary & Recommended Pairs -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center gap-2 text-teal-700 font-bold text-sm mb-3">
+                <i data-lucide="cpu" class="w-4 h-4"></i>
+                AI Problem-to-Formula Matcher
+              </div>
+              <p class="text-xs text-slate-500 mb-4">
+                Based on your active problem and patient safety flags, these two-medicine combinations are ranked for suitability:
+              </p>
+              <div id="problem-recommendations" class="space-y-3"></div>
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+              <div class="font-semibold text-slate-800 flex items-center justify-between gap-1.5">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="folder" class="w-3.5 h-3.5 text-teal-600"></i>
+                  Saved Patient Folders
+                </span>
+                <span id="patient-folder-count" class="text-[11px] font-mono text-teal-700">0</span>
+              </div>
+              <div id="patient-folders-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TWO-MEDICINE COMBINATION & AI COMPARISON -->
+      <section id="tab-compare" class="tab-panel hidden fade-in space-y-6">
+        <!-- Selection Bar -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Two-Medicine Combination &amp; AI Comparison</h2>
+              <p class="text-xs text-slate-500">Evaluating suitability for: <strong id="compare-active-problem-label" class="text-teal-700">High Fever &amp; Acute Body Pain</strong></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="ai-suggest-pair-btn" type="button" class="px-3.5 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                AI Auto-Select Optimal Pair
+              </button>
+              <button id="save-patient-compare-btn" type="button" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="folder-check" class="w-3.5 h-3.5"></i>
+                Save to Patient Folder
+              </button>
+              <button id="save-formula-btn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                Save to Formula Program
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <label for="select-med-a" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Medicine A (Primary Agent)</label>
+              <select id="select-med-a" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <div id="med-a-quick-meta" class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-600"></div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <label for="select-med-b" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Medicine B (Co-Formulated / Companion)</label>
+              <select id="select-med-b" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+              <div id="med-b-quick-meta" class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-600"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Verdict Banner -->
+        <div id="verdict-banner" class="rounded-xl border p-5 sm:p-6 shadow-sm transition-all"></div>
+
+        <!-- 3 Seasonal Medicines & Quick-Open Another Medicine Panel -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="cloud-sun" class="w-4 h-4 text-teal-700"></i>
+                3 Seasonal Medicines Suitability (Green = Okay, Red = Not Okay)
+              </h3>
+              <p class="text-xs text-slate-500">Evaluates 3 seasonal medicines for the active clinical problem &amp; patient flags. Click any medicine to open it in the comparator.</p>
+            </div>
+            <div class="flex items-center gap-1.5" id="season-selector-btns">
+              <button type="button" data-season="Winter" class="season-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white transition">Winter (Dec)</button>
+              <button type="button" data-season="Summer" class="season-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Summer</button>
+              <button type="button" data-season="Monsoon" class="season-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Monsoon</button>
+            </div>
+          </div>
+
+          <div id="seasonal-medicines-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-slate-700">Open Another Medicine in Comparator:</span>
+              <div class="inline-flex items-center rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-[11px] font-semibold">
+                <button type="button" id="quick-slot-a" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">Load into Med A</button>
+                <button type="button" id="quick-slot-b" class="px-2.5 py-1 rounded-md bg-teal-700 text-white transition">Load into Med B</button>
+              </div>
+            </div>
+            <div id="quick-other-medicines" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Chart + Side-by-Side Comparison -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Radar Comparison Chart -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Pharmacological Profile Comparison</h3>
+            <p class="text-xs text-slate-500 mb-4">Multi-axis comparison for the active problem</p>
+            <div class="relative h-72 w-full">
+              <canvas id="comparison-chart"></canvas>
+            </div>
+            <div id="combined-formula-box" class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs"></div>
+          </div>
+
+          <!-- Side-by-Side Comparison Table -->
+          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Side-by-Side Medicine &amp; Formula Breakdown</h3>
+              <span id="synergy-type-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700"></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3 w-1/4">Parameter</th>
+                    <th id="th-med-a" class="px-4 py-3 w-[37.5%] text-teal-800">Medicine A</th>
+                    <th id="th-med-b" class="px-4 py-3 w-[37.5%] text-cyan-800">Medicine B</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MEDICINES & FORMULA DATABASE -->
+      <section id="tab-database" class="tab-panel hidden fade-in space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Medicines &amp; Chemical Formula Database</h2>
+              <p class="text-xs text-slate-500">All medicines in the system with molecular formulas, target problems, and formula occurrence counts.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="export-csv-btn" type="button" class="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                Export CSV
+              </button>
+              <button id="open-add-med-btn" type="button" class="px-3.5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Medicine
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            <div class="sm:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input id="db-search-input" type="text" placeholder="Search by medicine name, chemical formula (e.g., C8H9NO2), or problem..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <select id="db-class-filter" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="ALL">All Drug Classes</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Medicines Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Medicine</th>
+                  <th class="px-4 py-3">Chemical Formula</th>
+                  <th class="px-4 py-3">Drug Class</th>
+                  <th class="px-4 py-3">Target Problems</th>
+                  <th class="px-4 py-3">Standard Dose</th>
+                  <th class="px-4 py-3 text-center">Formula Occurrences</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="db-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FORMULA OCCURRENCE & COMBINATION PROGRAM -->
+      <section id="tab-formulas" class="tab-panel hidden fade-in space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Formula Occurrence &amp; Combination Program</h2>
+              <p class="text-xs text-slate-500">Inspect every combination formula and filter by any medicine to see all formulas where it occurs.</p>
+            </div>
+            <div class="w-full sm:w-64">
+              <select id="formula-med-filter" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="ALL">Show All Combination Formulas</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="formulas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: AUDIT LOG -->
+      <section id="tab-history" class="tab-panel hidden fade-in space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Clinical Evaluation Audit Log</h2>
+              <p class="text-xs text-slate-500">Chronological record of problem entries, modifications, and two-medicine evaluations.</p>
+            </div>
+            <button id="clear-history-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600">
+              Clear Log
+            </button>
+          </div>
+          <div id="history-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ADD / EDIT MEDICINE MODAL -->
+  <div id="med-modal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="med-modal-title" class="text-base font-bold text-slate-900">Add New Medicine</h3>
+        <button id="close-med-modal" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="med-form" class="space-y-3.5">
+        <input type="hidden" id="med-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="med-name" class="block text-xs font-semibold text-slate-700 mb-1">Medicine Name *</label>
+            <input id="med-name" type="text" required placeholder="e.g., Diclofenac"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="med-formula" class="block text-xs font-semibold text-slate-700 mb-1">Chemical Formula *</label>
+            <input id="med-formula" type="text" required placeholder="e.g., C14H11Cl2NO2"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="med-class" class="block text-xs font-semibold text-slate-700 mb-1">Drug Class *</label>
+            <input id="med-class" type="text" required placeholder="e.g., NSAID"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="med-dose" class="block text-xs font-semibold text-slate-700 mb-1">Standard Dose *</label>
+            <input id="med-dose" type="text" required placeholder="e.g., 50 mg BID"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label for="med-indications" class="block text-xs font-semibold text-slate-700 mb-1">Target Problems / Indications (comma-separated) *</label>
+          <input id="med-indications" type="text" required placeholder="e.g., pain, inflammation, fever"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label for="med-mechanism" class="block text-xs font-semibold text-slate-700 mb-1">Mechanism of Action</label>
+          <input id="med-mechanism" type="text" placeholder="e.g., Inhibits COX-1 and COX-2 prostaglandin synthesis"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="med-side-effects" class="block text-xs font-semibold text-slate-700 mb-1">Key Side Effects</label>
+            <input id="med-side-effects" type="text" placeholder="e.g., Gastric irritation, nausea"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="med-contra" class="block text-xs font-semibold text-slate-700 mb-1">Contraindications</label>
+            <input id="med-contra" type="text" placeholder="e.g., Peptic ulcer, renal failure"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button id="cancel-med-modal" type="button" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+            Save Medicine
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <script src="js/database.js"></script>
+  <script src="js/ai_engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
